@@ -11,6 +11,7 @@ import Card from '../ui/Card.astro';
 import Button from '../ui/Button.astro';
 import StatGrid from '../ui/StatGrid.astro';
 import Icon from '../ui/Icon.astro';
+import { goUrl } from '../../data/format';
 
 interface Props {
 	casino: CollectionEntry<'casinos'>['data'];
@@ -65,7 +66,7 @@ const [headline, ...extra] = (bonus?.amount ?? '').split(' + ');
 
 				<div>
 					<Button
-						href={casino.affiliateLink}
+						href={goUrl(casino.slug)}
 						size='lg'
 						affiliate={true}
 						spread={true}

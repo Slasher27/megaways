@@ -12,6 +12,7 @@ import Button from '../ui/Button.astro';
 import H3 from '../typography/H3.astro';
 import { Icon } from 'astro-icon/components';
 import { casinoScore } from '../../data/scorecards';
+import { goUrl } from '../../data/format';
 
 interface Props {
 	casinoEntry: CollectionEntry<'casinos'>;
@@ -233,7 +234,7 @@ const { score, max } = casinoScore(casino);
 			status !== 'closed' ? (
 				<>
 					<Button
-						href={casino.affiliateLink}
+						href={goUrl(casino.slug)}
 						variant='primary'
 						size='md'
 						affiliate={true}

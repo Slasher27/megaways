@@ -37,7 +37,7 @@ import TrustCheck from '../../components/casino/TrustCheck.astro';
 import FlagTable from '../../components/reviews/FlagTable.astro';
 import { paymentMethodMeta } from '../../data/payment-methods';
 import { casinoScore } from '../../data/scorecards';
-import { eur, fmtDate, reviewToc } from '../../data/format';
+import { eur, fmtDate, goUrl, reviewToc } from '../../data/format';
 
 export async function getStaticPaths() {
 	const casinos = await getCollection('casinos');
@@ -255,7 +255,7 @@ const sectionH2 = 'text-2xl md:text-[1.875rem] font-extrabold tracking-[-0.02em]
 		score={heroScore}
 		max={heroMax}
 		cta={!isClosed && data.affiliateLink
-			? { label: data.welcomeBonus ? `Claim ${data.welcomeBonus.amount}` : `Visit ${data.name}`, href: data.affiliateLink, affiliate: true }
+			? { label: data.welcomeBonus ? `Claim ${data.welcomeBonus.amount}` : `Visit ${data.name}`, href: goUrl(data.slug), affiliate: true }
 			: undefined}
 	/>
 
@@ -298,7 +298,7 @@ const sectionH2 = 'text-2xl md:text-[1.875rem] font-extrabold tracking-[-0.02em]
 				score={heroScore}
 				summary={[data.welcomeBonus?.amount, data.welcomeBonus?.wageringRequirement && `${data.welcomeBonus.wageringRequirement}x wagering`].filter(Boolean).join(' · ')}
 			>
-				<Button href={data.affiliateLink} affiliate={true} class='font-extrabold min-h-11'>
+				<Button href={goUrl(data.slug)} affiliate={true} class='font-extrabold min-h-11'>
 					Visit
 					<Icon name='lucide:arrow-right' size={18} />
 				</Button>

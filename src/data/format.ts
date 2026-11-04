@@ -25,5 +25,8 @@ export function reviewToc(
 	return { toc, num };
 }
 
+/** Casino CTA href: our /go/ redirect (src/pages/go/[casino].ts), never the raw affiliateLink. */
+export const goUrl = (slug: string) => `/go/${slug}/`;
+
 export const eur =(n?: number | null) =>
 	n === undefined || n === null ? undefined : `€${n.toLocaleString('en-GB')}`;

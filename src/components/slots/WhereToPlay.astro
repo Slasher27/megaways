@@ -13,13 +13,14 @@ import Badge from '../ui/Badge.astro';
 import Card from '../ui/Card.astro';
 import H2 from '../typography/H2.astro';
 import P from '../typography/P.astro';
+import { goUrl } from '../../data/format';
 
 interface Casino {
 	name: string;
 	logo?: string;
 	bonus?: string;
 	rating?: number;
-	affiliateLink: string;
+	href: string; // goUrl() — never the raw affiliateLink
 	reviewUrl?: string;
 	featured?: boolean;
 }
@@ -60,7 +61,7 @@ if (displayCasinos.length === 0) {
 			name: entry.data.name,
 			bonus: entry.data.welcomeBonus?.amount,
 			rating: entry.data.rating,
-			affiliateLink: entry.data.affiliateLink ?? '',
+			href: goUrl(entry.data.slug),
 			reviewUrl: `/online-casinos/${entry.data.slug}-casino-review/`,
 			featured: index === 0,
 		}));
@@ -149,7 +150,7 @@ if (displayCasinos.length === 0) {
 
 				{/* CTA Button */}
 				<Button
-					href={casino.affiliateLink}
+					href={casino.href}
 					variant="primary"
 					size="lg"
 					affiliate={true}

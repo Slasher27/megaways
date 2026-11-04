@@ -20,7 +20,7 @@ const slots = defineCollection({
 			// (images/thumbnails/<slug>.jpg) and falls back to a name-based SVG.
 			thumbnail: image().optional(), // Slot thumbnail - optimized at build time
 			logo: image().optional(), // Optional slot logo
-			provider: z.string(), // Provider slug for filtering (btg, red-tiger, etc.)
+			provider: z.string(), // Provider stub `name` exactly (e.g. "Big Time Gaming"); slug via src/data/providers.ts
 
 			// Stats
 			rtp: z.number().min(0).max(100).optional(), // e.g., 96.5

@@ -22,7 +22,9 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const ROOT = path.resolve(process.cwd(), 'dist');
+// The on-demand /go/ route makes Astro emit static pages to dist/client/.
+const DIST = path.resolve(process.cwd(), 'dist');
+const ROOT = fs.existsSync(path.join(DIST, 'client')) ? path.join(DIST, 'client') : DIST;
 
 let chromium, AXE;
 try {
