@@ -1,46 +1,19 @@
 ---
-import BaseLayout from "./BaseLayout.astro";
+/** Standard page chrome: header, <main id='main'> (the skip-link target), footer. */
+import type { ComponentProps } from 'astro/types';
+import BaseLayout from './BaseLayout.astro';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
 
-interface Props {
-	title: string;
-	description: string;
-	showHeader?: boolean;
-	showFooter?: boolean;
-	showSidebar?: boolean;
-	noindex?: boolean;
-}
-
-const {
-	title,
-	description,
-	showHeader = true,
-	showFooter = true,
-	showSidebar = false,
-	noindex = false,
-} = Astro.props;
+type Props = ComponentProps<typeof BaseLayout>;
 ---
 
-<BaseLayout title={title} description={description} noindex={noindex}>
-	<div class="flex min-h-screen flex-col">
-		<!-- Header Section -->
-		{showHeader && <slot name="header" />}
-
-		<!-- Main Content Area -->
-		<div class="flex flex-1 items-start">
-			<!-- Sidebar (optional) -->
-			{showSidebar && (
-				<aside class="w-64 border-r border-gray-200 dark:border-gray-800 hidden lg:block">
-					<slot name="sidebar" />
-				</aside>
-			)}
-
-			<!-- Main Content -->
-			<main class="flex-1 min-w-0">
-				<slot />
-			</main>
-		</div>
-
-		<!-- Footer Section -->
-		{showFooter && <slot name="footer" />}
+<BaseLayout {...Astro.props}>
+	<div class='flex min-h-screen flex-col'>
+		<Header />
+		<main id='main' class='flex-1 min-w-0'>
+			<slot />
+		</main>
+		<Footer />
 	</div>
 </BaseLayout>

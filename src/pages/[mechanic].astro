@@ -1,0 +1,72 @@
+---
+/**
+ * Mechanic hubs — /megaways/, /megaclusters/, … One route for every entry in
+ * the `mechanics` collection; to add a hub, add a stub (no route or directory).
+ */
+import { getCollection, getEntry, render } from 'astro:content';
+import PageLayout from '../layouts/PageLayout.astro';
+import Container from '../components/layout/Container.astro';
+import Breadcrumb from '../components/layout/Breadcrumb.astro';
+import BreadcrumbSchema from '../components/seo/BreadcrumbSchema.astro';
+import MechanicSchema from '../components/seo/MechanicSchema.astro';
+import H1 from '../components/typography/H1.astro';
+import CtaCard from '../components/ui/CtaCard.astro';
+import { fmtDate } from '../data/format';
+
+export async function getStaticPaths() {
+	const mechanics = await getCollection('mechanics');
+	return mechanics.map((mechanic) => ({
+		params: { mechanic: mechanic.data.slug },
+		props: { mechanic },
+	}));
+}
+
+const { mechanic } = Astro.props;
+const { name, slug, description, developer, yearIntroduced } = mechanic.data;
+const { Content, remarkPluginFrontmatter } = await render(mechanic);
+
+// Visible byline + updated date (schema dates must match visible ones).
+const author = mechanic.data.author ? await getEntry(mechanic.data.author) : null;
+const updated = fmtDate(mechanic.data.updatedDate);
+
+const breadcrumbItems = [
+	{ label: 'Home', href: '/' },
+	{ label: name, href: `/${slug}/` },
+];
+
+const pageTitle = `${name} Slots ${new Date().getFullYear()} | How It Works & Best Games`;
+const pageDescription = description || `Learn about ${name} slot mechanic, how it works, and the best games to play.`;
+---
+
+<PageLayout title={pageTitle} description={pageDescription}>
+	<BreadcrumbSchema items={breadcrumbItems} />
+	<MechanicSchema mechanic={mechanic} headline={`${name} Slots`} description={pageDescription} faqs={remarkPluginFrontmatter.faqsFromBody} />
+	<Container>
+		<Breadcrumb items={breadcrumbItems} class='mb-6' />
+
+		<header class='mb-8'>
+			<H1>{name} Slots</H1>
+
+			<div class='flex flex-wrap gap-4 items-center text-sm text-gray-600 dark:text-gray-400 mb-6'>
+				{developer && <div><strong>Developer:</strong> {developer}</div>}
+				{yearIntroduced && <div><strong>Released:</strong> {yearIntroduced}</div>}
+				{author && (
+					<div>
+						By <a href='/about/team/' class='text-gray-900 dark:text-gray-100 hover:text-primary-700 dark:hover:text-primary-400'>{author.data.name}</a>
+					</div>
+				)}
+				{updated && <div><strong>Updated:</strong> {updated}</div>}
+			</div>
+		</header>
+
+		<article class='review-prose prose prose-lg dark:prose-invert mb-8'>
+			<Content />
+		</article>
+
+		<CtaCard heading={`Browse All ${name} Slots`} href='/online-slots/' label='View All Slots'>
+			Discover our complete collection of {name} slot reviews
+			with detailed information on RTP, features, and where to play.
+		</CtaCard>
+	</Container>
+
+</PageLayout>

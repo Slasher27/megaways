@@ -7,19 +7,10 @@ import Search from './Search.astro';
 import { Icon } from 'astro-icon/components';
 import { Image } from 'astro:assets';
 import { mainNavigation, isDropdown, type NavLink } from '../../data/navigation';
+import { isActivePath } from '../../data/format';
 import logo from '../../assets/images/megaways-logo.png';
 
-// Get current pathname for active state
-const currentPath = Astro.url.pathname;
-
-// Helper to check if a link is active
-function isActive(href: string): boolean {
-	// Exact match for home page
-	if (href === '/' && currentPath === '/') return true;
-	// For other pages, check if current path starts with href
-	if (href !== '/' && currentPath.startsWith(href)) return true;
-	return false;
-}
+const isActive = (href: string) => isActivePath(Astro.url.pathname, href);
 ---
 
 <!-- Sits on the canvas (no bar): the pill nav and search are the raised surfaces. -->
@@ -92,7 +83,8 @@ function isActive(href: string): boolean {
 			<!-- Mobile Menu (native dialog: focus trap, Esc close and backdrop for free) -->
 			<dialog
 				id='mobile-menu'
-				aria-label='Mobile menu'
+				closedby='any'
+				aria-label='Menu'
 				class='mobile-menu bg-white dark:bg-gray-900 text-inherit shadow-xl w-full max-w-xs overflow-y-auto'
 			>
 				<!-- Menu Header -->
@@ -110,16 +102,16 @@ function isActive(href: string): boolean {
 
 				<!-- Mobile Search -->
 				<div class='p-4 border-b border-gray-200 dark:border-gray-800'>
-					<Search placeholder='Search...' />
+					<Search id='drawer-search' placeholder='Search...' />
 				</div>
 
 				<!-- Mobile Navigation -->
-				<nav class='flex flex-col p-4' aria-label='Mobile navigation'>
+				<nav class='flex flex-col p-4' aria-label='Mobile'>
 					<!-- Main Navigation Section -->
 					<div class='mb-4'>
-						<div class='px-4 py-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider' role='heading' aria-level='2'>
+						<h2 class='px-4 py-2 text-xs font-semibold tracking-wider text-gray-500 dark:text-gray-400 uppercase'>
 							Main Menu
-						</div>
+						</h2>
 						<div class='flex flex-col space-y-1'>
 							{
 								mainNavigation
@@ -145,9 +137,9 @@ function isActive(href: string): boolean {
 
 					<!-- Categories Section -->
 					<div>
-						<div class='px-4 py-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider' role='heading' aria-level='2'>
+						<h2 class='px-4 py-2 text-xs font-semibold tracking-wider text-gray-500 dark:text-gray-400 uppercase'>
 							Categories
-						</div>
+						</h2>
 						<div class='space-y-1'>
 							{
 								mainNavigation
@@ -176,6 +168,8 @@ function isActive(href: string): boolean {
 		padding: 0;
 		/* Slide + fade, including on close (allow-discrete keeps it rendered
 		   while the exit transition runs). */
+		/* Scroll gestures in the drawer or on the backdrop must not move the page. */
+		overscroll-behavior: contain;
 		translate: 100% 0;
 		transition:
 			translate 300ms ease-in,
@@ -197,14 +191,18 @@ function isActive(href: string): boolean {
 
 	.mobile-menu::backdrop {
 		background-color: rgb(0 0 0 / 0.5);
+		overflow: hidden;
+		overscroll-behavior: contain;
 		transition:
 			background-color 300ms,
 			display 300ms allow-discrete,
 			overlay 300ms allow-discrete;
 	}
 
-	:global(.dark) .mobile-menu::backdrop {
-		background-color: rgb(0 0 0 / 0.7);
+	@media (prefers-color-scheme: dark) {
+		.mobile-menu::backdrop {
+			background-color: rgb(0 0 0 / 0.7);
+		}
 	}
 
 	@starting-style {
@@ -236,10 +234,20 @@ function isActive(href: string): boolean {
 		.getElementById('mobile-menu-close')
 		?.addEventListener('click', () => menu?.close());
 
-	// Light dismiss: a click that lands on the <dialog> itself is on the backdrop.
-	menu?.addEventListener('click', (e) => {
-		if (e.target === menu) menu.close();
-	});
+	// Light dismiss is `closedby='any'`; this covers browsers without it (Safari).
+	// Pointer position, not event.target: the dialog is also the target for its
+	// own gaps, and a drag that merely ends on the backdrop must not dismiss.
+	if (menu && !('closedBy' in HTMLDialogElement.prototype)) {
+		const outside = (e: PointerEvent) => {
+			const r = menu.getBoundingClientRect();
+			return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+		};
+		let pressedOutside = false;
+		menu.addEventListener('pointerdown', (e) => (pressedOutside = outside(e)));
+		menu.addEventListener('pointerup', (e) => {
+			if (pressedOutside && outside(e)) menu.close();
+		});
+	}
 
 	// Close if the viewport is resized up to the desktop layout.
 	window

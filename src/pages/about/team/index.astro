@@ -2,8 +2,6 @@
 import { getCollection, render } from 'astro:content';
 import PageLayout from '../../../layouts/PageLayout.astro';
 import Container from '../../../components/layout/Container.astro';
-import Header from '../../../components/layout/Header.astro';
-import Footer from '../../../components/layout/Footer.astro';
 import H1 from '../../../components/typography/H1.astro';
 import H2 from '../../../components/typography/H2.astro';
 import P from '../../../components/typography/P.astro';
@@ -47,8 +45,6 @@ const personSchema = {
 <PageLayout title={pageTitle} description={pageDescription}>
 	<BreadcrumbSchema items={breadcrumbItems} />
 	<script type='application/ld+json' set:html={JSON.stringify(personSchema)} />
-	<Header slot='header' />
-
 	<Container>
 		<Breadcrumb items={breadcrumbItems} class='mb-6' />
 
@@ -151,5 +147,4 @@ const personSchema = {
 		</section>
 	</Container>
 
-	<Footer slot='footer' />
 </PageLayout>

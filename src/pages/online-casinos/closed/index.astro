@@ -9,14 +9,13 @@
 import { getCollection } from 'astro:content';
 import PageLayout from '../../../layouts/PageLayout.astro';
 import Container from '../../../components/layout/Container.astro';
-import Header from '../../../components/layout/Header.astro';
-import Footer from '../../../components/layout/Footer.astro';
 import H1 from '../../../components/typography/H1.astro';
 import H2 from '../../../components/typography/H2.astro';
 import P from '../../../components/typography/P.astro';
 import Breadcrumb from '../../../components/layout/Breadcrumb.astro';
 import BreadcrumbSchema from '../../../components/seo/BreadcrumbSchema.astro';
 import CasinoCard from '../../../components/casino/CasinoCard.astro';
+import { fmtDate } from '../../../data/format';
 
 const allCasinos = await getCollection('casinos');
 const closedCasinos = allCasinos
@@ -37,19 +36,10 @@ const breadcrumbItems = [
 	{ label: 'Online Casinos', href: '/online-casinos/' },
 	{ label: 'Closed Casinos', href: '/online-casinos/closed/' },
 ];
-
-const fmtDate = (d?: Date) =>
-	d?.toLocaleDateString('en-GB', {
-		day: 'numeric',
-		month: 'long',
-		year: 'numeric',
-	});
 ---
 
 <PageLayout title={metadata.title} description={metadata.description}>
 	<BreadcrumbSchema items={breadcrumbItems} />
-	<Header slot='header' />
-
 	<Container>
 		<Breadcrumb items={breadcrumbItems} class='mb-6' />
 
@@ -82,7 +72,7 @@ const fmtDate = (d?: Date) =>
 										{entry.data.name}
 									</a>
 									{entry.data.closedDate &&
-										` — closed ${fmtDate(entry.data.closedDate)}`}
+										` — closed ${fmtDate(entry.data.closedDate, 'long')}`}
 									{entry.data.statusNote && ` · ${entry.data.statusNote}`}
 								</li>
 							))}
@@ -128,5 +118,4 @@ const fmtDate = (d?: Date) =>
 		</section>
 	</Container>
 
-	<Footer slot='footer' />
 </PageLayout>

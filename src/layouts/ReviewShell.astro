@@ -2,15 +2,13 @@
 /**
  * ReviewShell — shared page shell for the review archetypes (slot + casino).
  *
- * Owns the BaseLayout chrome, breadcrumbs, and the article/TOC column split.
+ * Owns the page chrome (PageLayout), breadcrumbs, and the article/TOC column split.
  * The entry-specific layouts (SlotReviewLayout, CasinoReviewLayout) stay as
  * thin adapters that compute titles/breadcrumbs and inject their JSON-LD via
  * the named `schema` slot (rendered inside <body>, per CLAUDE.md rule 12).
  */
 import type { MarkdownHeading } from 'astro';
-import BaseLayout from './BaseLayout.astro';
-import Header from '../components/layout/Header.astro';
-import Footer from '../components/layout/Footer.astro';
+import PageLayout from './PageLayout.astro';
 import Container from '../components/layout/Container.astro';
 import Breadcrumb from '../components/layout/Breadcrumb.astro';
 import TocList from '../components/reviews/TocList.astro';
@@ -44,7 +42,7 @@ const {
 } = Astro.props;
 ---
 
-<BaseLayout
+<PageLayout
 	title={title}
 	description={description}
 	type='article'
@@ -53,10 +51,6 @@ const {
 	modifiedTime={modifiedTime}
 >
 	<slot name='schema' />
-	<div class='flex min-h-screen flex-col'>
-		<Header />
-
-		<main class='flex-1'>
 			<Container>
 				{
 					/* Below xl: sticky "current section" bar under the header. Its label
@@ -118,8 +112,4 @@ const {
 					}
 				</div>
 			</Container>
-		</main>
-
-		<Footer />
-	</div>
-</BaseLayout>
+</PageLayout>

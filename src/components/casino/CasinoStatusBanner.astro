@@ -7,6 +7,7 @@
  */
 import { Icon } from 'astro-icon/components';
 import type { CollectionEntry } from 'astro:content';
+import { fmtDate } from '../../data/format';
 
 interface Props {
 	casino: CollectionEntry<'casinos'>['data'];
@@ -16,11 +17,7 @@ interface Props {
 const { casino, class: className = '' } = Astro.props;
 const { status, statusNote, closedDate, name } = casino;
 
-const closedFormatted = closedDate?.toLocaleDateString('en-GB', {
-	day: 'numeric',
-	month: 'long',
-	year: 'numeric',
-});
+const closedFormatted = fmtDate(closedDate, 'long');
 ---
 
 {

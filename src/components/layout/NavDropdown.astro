@@ -1,87 +1,95 @@
 ---
 /**
- * NavDropdown Component
- * Reusable navbar dropdown with Alpine.js for desktop navigation
- * Supports light/dark mode
+ * NavDropdown — desktop nav dropdown on the native Popover API: top layer,
+ * light dismiss, Esc and focus return come from the browser. The script below
+ * only mirrors aria-expanded, closes on tab-away, and positions the panel in
+ * browsers without CSS anchor positioning.
  */
 import type { NavLink } from '../../data/navigation';
-import Link from '../ui/Link.astro';
-import { Icon } from 'astro-icon/components';
+import Icon from '../ui/Icon.astro';
+import { isActivePath } from '../../data/format';
 
 interface Props {
 	label: string;
 	items: NavLink[];
-	class?: string;
 }
 
-const { label, items, class: className } = Astro.props;
-
-// Get current pathname for active state on dropdown items
-const currentPath = Astro.url.pathname;
-
-function isLinkActive(href: string): boolean {
-	if (href === '/' && currentPath === '/') return true;
-	if (href !== '/' && currentPath.startsWith(href)) return true;
-	return false;
-}
+const { label, items } = Astro.props;
+const id = `nav-${label.toLowerCase().replace(/\W+/g, '-')}`;
 ---
 
-<div
-	x-data='{
-		open: false,
-		toggle() {
-			this.open = !this.open
-		},
-		close() {
-			this.open = false
-		}
-	}'
-	x-on:keydown.escape.prevent.stop='close()'
-	x-on:click.outside='close()'
-	class:list={['relative', className]}
->
-	<!-- Dropdown Button -->
+<div class='nav-dropdown'>
 	<button
-		x-on:click='toggle()'
-		:aria-expanded='open'
-		aria-label={`${label} menu`}
 		type='button'
-		class='flex items-center gap-1 px-4 py-2 rounded-full transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-ink-hover'
+		popovertarget={id}
+		aria-controls={id}
+		aria-expanded='false'
+		class='group flex items-center gap-1 px-4 py-2 rounded-full transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-ink-hover'
 	>
-		<span>{label}</span>
-		<Icon
-			name='lucide:chevron-down'
-			class='size-4 transition-transform duration-200'
-			x-bind:class="open ? 'rotate-180' : ''"
-		/>
+		{label}
+		<Icon name='lucide:chevron-down' class='size-4 transition-transform duration-200 group-aria-expanded:rotate-180' />
 	</button>
 
-	<!-- Dropdown Panel -->
 	<div
-		x-show='open'
-		x-transition:enter='transition ease-out duration-200'
-		x-transition:enter-start='opacity-0 translate-y-1'
-		x-transition:enter-end='opacity-100 translate-y-0'
-		x-transition:leave='transition ease-in duration-150'
-		x-transition:leave-start='opacity-100 translate-y-0'
-		x-transition:leave-end='opacity-0 translate-y-1'
-		x-cloak
-		class='absolute left-0 mt-3 w-56 rounded-2xl shadow-lg bg-white dark:bg-gray-900 p-2 z-50'
+		id={id}
+		popover
+		class='nav-pop w-56 p-2 border-0 rounded-2xl shadow-lg bg-white dark:bg-gray-900 opacity-0 translate-y-1 open:opacity-100 open:translate-y-0 starting:open:opacity-0 starting:open:translate-y-1 transition-[opacity,translate,display,overlay] transition-discrete duration-150 motion-reduce:transition-none'
 	>
 		{
 			items.map((item) => (
-				<Link
+				<a
 					href={item.href}
-					underline={false}
-					class={`block px-3 py-2 rounded-xl text-sm transition-colors ${
-						isLinkActive(item.href)
-							? 'font-semibold bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-400'
-							: 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
-					}`}
+					aria-current={isActivePath(Astro.url.pathname, item.href) ? 'page' : undefined}
+					class='block px-3 py-2 rounded-xl text-sm transition-colors text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 aria-[current=page]:font-semibold aria-[current=page]:bg-primary-50 aria-[current=page]:text-primary-700 dark:aria-[current=page]:bg-primary-900/20 dark:aria-[current=page]:text-primary-400'
 				>
 					{item.label}
-				</Link>
+				</a>
 			))
 		}
 	</div>
 </div>
+
+<style>
+	/* Custom CSS on purpose: Tailwind has no anchor-positioning utilities.
+	   `popovertarget` makes the button the panel's implicit anchor. The UA's
+	   centring (inset: 0; margin: auto) is only reset where position-area
+	   works — elsewhere the script sets top/left on open. */
+	@supports (position-area: block-end) {
+		.nav-pop {
+			inset: auto;
+			margin: 0.75rem 0 0;
+			position-area: block-end span-inline-end;
+			position-try-fallbacks: flip-block, flip-inline;
+		}
+	}
+
+	@supports not (position-area: block-end) {
+		.nav-pop {
+			margin: 0;
+		}
+	}
+</style>
+
+<script>
+	const anchored = CSS.supports('position-area', 'block-end');
+
+	for (const wrap of document.querySelectorAll<HTMLElement>('.nav-dropdown')) {
+		const trigger = wrap.querySelector('button')!;
+		const panel = wrap.querySelector<HTMLElement>('[popover]')!;
+
+		panel.addEventListener('toggle', (e) => {
+			const open = (e as ToggleEvent).newState === 'open';
+			trigger.setAttribute('aria-expanded', String(open));
+			if (open && !anchored) {
+				const t = trigger.getBoundingClientRect();
+				const left = Math.min(t.left, innerWidth - panel.offsetWidth - 8);
+				panel.style.inset = `${t.bottom + 12}px auto auto ${Math.max(8, left)}px`;
+			}
+		});
+
+		// Tabbing out of the dropdown closes it (light dismiss only covers pointer + Esc).
+		wrap.addEventListener('focusout', (e) => {
+			if (e.relatedTarget && !wrap.contains(e.relatedTarget as Node)) panel.hidePopover();
+		});
+	}
+</script>

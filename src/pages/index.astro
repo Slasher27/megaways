@@ -2,8 +2,6 @@
 import { getCollection } from 'astro:content';
 import PageLayout from '../layouts/PageLayout.astro';
 import Container from '../components/layout/Container.astro';
-import Header from '../components/layout/Header.astro';
-import Footer from '../components/layout/Footer.astro';
 import Button from '../components/ui/Button.astro';
 import H1 from '../components/typography/H1.astro';
 import H2 from '../components/typography/H2.astro';
@@ -72,7 +70,7 @@ const mechanicCards = mechanicOrder
 	.map((slug) => allMechanics.find((m) => m.data.slug === slug))
 	.filter((m) => m !== undefined);
 
-const providerChips = [...allProviders].sort((a, b) => a.data.name.localeCompare(b.data.name));
+const providerChips = allProviders.toSorted((a, b) => a.data.name.localeCompare(b.data.name));
 
 // Single source for visible FAQ and FAQPage JSON-LD — text must stay identical
 const faqs = [
@@ -127,8 +125,6 @@ const dateFormat = new Intl.DateTimeFormat('en-GB', {
 ---
 
 <PageLayout title={metadata.title} description={metadata.description}>
-	<Header slot='header' />
-
 	<!-- Home-only structured data: Organization (publisher) + WebSite/SearchAction + FAQ -->
 	<OrganizationSchema />
 	<WebsiteSchema />
@@ -434,5 +430,4 @@ const dateFormat = new Intl.DateTimeFormat('en-GB', {
 		</Container>
 	</section>
 
-	<Footer slot='footer' />
 </PageLayout>

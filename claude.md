@@ -12,7 +12,7 @@ Casino affiliate site (Megaways slots + casino reviews). WordPress → Astro reb
 - **Astro 7.x** (static) + `@astrojs/vercel` adapter (v11 — keep the adapter major matched to Astro's; v8 is Astro-5-only and emits unanchored routes the patch script can't fix) — the adapter (plus `scripts/patch-vercel-redirects.mjs`, run by `npm run build`) is what makes the 47 redirects real HTTP 301s. Never remove either.
 - **`@astrojs/markdown-remark` is a required dep:** Astro 7 defaults to the Sätteri Markdown processor; our `rehypeAccessibleTables` plugin (`astro.config.mjs`) needs the unified pipeline, and config load fails without it.
 - **Tailwind CSS 4.x** via `@tailwindcss/vite` — config is CSS `@theme` tokens in `src/styles/global.css` (no JS config).
-- **Alpine.js** for interactivity (**Alpine only — there is no Svelte in this project**).
+- **No JS framework** (Alpine removed 2026-11-30; **no Svelte either**). Interactivity = native HTML (`<dialog>`, `<details>`, popover) + small vanilla `<script>`s.
 - **astro-icon** (Lucide, MDI, Phosphor). **MDX** content collections.
 
 ### Commands
@@ -29,7 +29,7 @@ npx astro check
 2. **Trailing slash always** (`trailingSlash: 'always'`).
 3. **Flat slots:** `/online-slots/[slug]/`. Never nest under provider.
 4. **Redirects never target an indexed URL.** Source: `docs/redirects.csv`. → `docs/ARCHITECTURE.md`.
-5. **CSS before JS.** Use native HTML/CSS (`<details>`, popover, `:has()`, scroll-snap) before Alpine. Adding an Alpine component requires a "CSS can't because…" justification. → `docs/STYLING.md`.
+5. **CSS before JS.** Use native HTML/CSS (`<details>`, popover, `:has()`, scroll-snap) before any script. New client JS requires a "CSS can't because…" justification, stays vanilla, and never adds a framework. → `docs/STYLING.md`.
 6. **Reuse before building.** Check the component library before making anything new. One-offs stay inline. → `docs/COMPONENTS.md`.
 7. **DRY, no creep.** The codebase should shrink in Phase 4, not grow.
 8. **Affiliate links:** `rel="sponsored nofollow" target="_blank" referrerpolicy="no-referrer"`. → `docs/SEO-GUIDELINES.md`.

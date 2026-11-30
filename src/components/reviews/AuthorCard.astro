@@ -10,6 +10,7 @@ import type { CollectionEntry } from 'astro:content';
 import { Icon } from 'astro-icon/components';
 import Card from '../ui/Card.astro';
 import Image from '../ui/Image.astro';
+import { fmtDate } from '../../data/format';
 
 interface Props {
 	author: CollectionEntry<'authors'>;
@@ -27,18 +28,8 @@ const {
 	class: className = '',
 } = Astro.props;
 
-// Format dates (en-GB — the site's register, matches SessionLog/VerifiedChip)
-const formatDate = (date: Date | undefined) => {
-	if (!date) return null;
-	return date.toLocaleDateString('en-GB', {
-		year: 'numeric',
-		month: 'long',
-		day: 'numeric',
-	});
-};
-
-const publishedFormatted = formatDate(publishedDate);
-const updatedFormatted = formatDate(updatedDate);
+const publishedFormatted = fmtDate(publishedDate, 'long');
+const updatedFormatted = fmtDate(updatedDate, 'long');
 ---
 
 <Card class={className}>

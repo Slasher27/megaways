@@ -1,0 +1,116 @@
+---
+/**
+ * Casino category pages — /online-casinos/{crypto,top,australian}-casinos/.
+ * One route; each category is a filter + its copy. No affiliate links here
+ * (two-hop model: category → review → CTA). The closed archive has its own page.
+ */
+import { getCollection, type CollectionEntry } from 'astro:content';
+import PageLayout from '../../layouts/PageLayout.astro';
+import Container from '../../components/layout/Container.astro';
+import H1 from '../../components/typography/H1.astro';
+import H2 from '../../components/typography/H2.astro';
+import P from '../../components/typography/P.astro';
+import Breadcrumb from '../../components/layout/Breadcrumb.astro';
+import BreadcrumbSchema from '../../components/seo/BreadcrumbSchema.astro';
+import CasinoCard from '../../components/casino/CasinoCard.astro';
+
+type Casino = CollectionEntry<'casinos'>['data'];
+
+const categories = {
+	'crypto-casinos': {
+		name: 'Crypto Casinos',
+		title: 'Crypto Casinos | Best Bitcoin Casinos with Megaways Slots',
+		description:
+			'Compare the best crypto casinos for Megaways slots. Expert reviews covering Bitcoin and altcoin deposits, fast withdrawals, bonuses and game selection.',
+		filter: (c: Casino) => c.cryptoAccepted,
+		intro:
+			'Crypto casinos let you deposit and withdraw with Bitcoin, Ethereum and other cryptocurrencies — usually with faster payouts and fewer payment restrictions than card-based sites. Every casino below accepts crypto, carries a full Megaways slot library, and has been reviewed in depth by our team.',
+		listHeading: 'All Crypto Casino Reviews',
+		count: (n: number) => `${n === 1 ? 'crypto casino' : 'crypto casinos'}, ranked by our rating`,
+		guideHeading: 'Why Play Megaways Slots at a Crypto Casino?',
+		guide: [
+			'Cryptocurrency payments suit slot players for three practical reasons: withdrawals are typically processed in minutes rather than days, deposits rarely attract the card fees or bank blocks that gambling transactions can trigger, and account verification is often lighter. All of the casinos listed here pair crypto banking with libraries from the major Megaways providers, including Big Time Gaming, Pragmatic Play and Red Tiger.',
+			'As with any casino, check the licence, read the bonus wagering terms before depositing, and remember that cryptocurrency values fluctuate — a win held in crypto can change in real-money value after you cash out. Play responsibly and only stake what you can afford to lose.',
+		],
+	},
+	'top-casinos': {
+		name: 'Top Casinos',
+		title: 'Top Casinos | Highest-Rated Online Casinos for Megaways',
+		description:
+			'Our highest-rated online casinos for Megaways slots, ranked by expert review. Compare welcome bonuses, payment options, licensing and game libraries.',
+		filter: () => true,
+		intro:
+			'These are the top casinos on Megaways Online — every site below has been played, tested and scored by our reviewers, then ranked by rating. Each offers a strong Megaways slot library alongside fair bonus terms, reliable payouts and recognised licensing.',
+		listHeading: 'Highest-Rated Casino Reviews',
+		count: (n: number) => `${n === 1 ? 'casino' : 'casinos'}, ranked by our rating`,
+		guideHeading: 'How We Rank the Top Casinos',
+		guide: [
+			'Every rating on this page comes from hands-on review. We weigh the size and quality of the Megaways game library, welcome bonus value after wagering requirements, deposit and withdrawal speed, licensing and player-protection measures, and the responsiveness of customer support. Scores are updated when a casino materially changes its offer.',
+			'A high rating is not a guarantee of winning — all casino games carry a house edge. Set a budget before you play, use the responsible-gambling tools each site provides, and treat gambling as entertainment rather than income.',
+		],
+	},
+	'australian-casinos': {
+		name: 'Australian Casinos',
+		title: 'Australian Casinos | Best Aussie Casinos for Megaways Slots',
+		description:
+			'The best online casinos accepting Australian players, ranked by expert review. Compare Megaways slot libraries, bonuses, payments and payout speed.',
+		filter: (c: Casino) => c.markets.includes('australia'),
+		intro:
+			'These online casinos accept players from Australia and carry full Megaways slot libraries from providers like Big Time Gaming, Pragmatic Play and Red Tiger. Each site below has been reviewed in depth and is ranked by our rating.',
+		listHeading: 'Australian Casino Reviews',
+		count: (n: number) => `${n === 1 ? 'casino' : 'casinos'} accepting Australian players, ranked by our rating`,
+		guideHeading: 'Playing Megaways Slots from Australia',
+		guide: [
+			'The casinos listed here are offshore sites that welcome Australian players. Most support cryptocurrency alongside traditional payment methods, which typically means faster withdrawals and fewer transaction blocks. Before signing up, check the licence, the bonus wagering requirements, and whether your preferred deposit method is supported.',
+			'Gamble responsibly: set deposit limits before you play, treat pokies as entertainment rather than income, and seek help from support services such as Gambling Help Online if play stops being fun.',
+		],
+	},
+};
+
+export function getStaticPaths() {
+	return ['crypto-casinos', 'top-casinos', 'australian-casinos'].map((category) => ({ params: { category } }));
+}
+
+const slug = Astro.params.category as keyof typeof categories;
+const category = categories[slug];
+
+const casinos = (await getCollection('casinos'))
+	.filter((c) => c.data.status !== 'closed' && category.filter(c.data))
+	.sort((a, b) => (b.data.rating ?? 0) - (a.data.rating ?? 0));
+
+const breadcrumbItems = [
+	{ label: 'Home', href: '/' },
+	{ label: 'Online Casinos', href: '/online-casinos/' },
+	{ label: category.name, href: `/online-casinos/${slug}/` },
+];
+---
+
+<PageLayout title={category.title} description={category.description}>
+	<BreadcrumbSchema items={breadcrumbItems} />
+	<Container>
+		<Breadcrumb items={breadcrumbItems} class='mb-6' />
+
+		<div class='mb-12'>
+			<H1 size='lg'>{category.name}</H1>
+			<P variant='lead' size='lg' class='mt-4'>{category.intro}</P>
+		</div>
+
+		<section aria-labelledby='list-heading'>
+			<H2 id='list-heading' size='md' class='mb-4'>{category.listHeading}</H2>
+
+			<div class='mb-8'>
+				<P class='text-gray-600 dark:text-gray-400'>Showing {casinos.length} {category.count(casinos.length)}</P>
+			</div>
+
+			<div class='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6'>
+				{casinos.map((casinoEntry, index) => <CasinoCard casinoEntry={casinoEntry} eager={index < 8} />)}
+			</div>
+		</section>
+
+		<section aria-labelledby='guide-heading' class='mt-16 max-w-3xl'>
+			<H2 id='guide-heading' size='md' class='mb-4'>{category.guideHeading}</H2>
+			{category.guide.map((text, i) => <P class={i < category.guide.length - 1 ? 'mb-4' : undefined}>{text}</P>)}
+		</section>
+	</Container>
+
+</PageLayout>

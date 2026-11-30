@@ -51,6 +51,13 @@
 }
 
 @layer base {
+	/* Dark mode follows the system preference (Tailwind's default `dark:`
+	   variant is the same media query). color-scheme also themes native UI:
+	   scrollbars, form controls, the pre-paint canvas. */
+	:root {
+		color-scheme: light dark;
+	}
+
 	/* Headings carry the display face site-wide (incl. prose bodies). */
 	h1,
 	h2,
@@ -71,11 +78,6 @@
 			scroll-margin-top: 9.5rem;
 		}
 	}
-}
-
-/* Alpine.js x-cloak: Hide elements until Alpine is ready */
-[x-cloak] {
-	display: none !important;
 }
 
 /* ---------------------------------------------------------------------------
@@ -104,24 +106,6 @@
 	/* Fill the article column (user decision 2026-07-20): the page container
 	   and the TOC aside already bound line length — no inner measure cap. */
 	max-width: none;
-}
-
-/* These unlayered vars outrank the layered `dark:prose-invert` utility, so the
-   dark values must be re-declared here instead of relying on the invert swap. */
-.dark .review-prose {
-	--tw-prose-body: var(--color-gray-300);
-	--tw-prose-headings: #ffffff;
-	--tw-prose-lead: var(--color-gray-400);
-	--tw-prose-links: var(--color-primary-400);
-	--tw-prose-bold: #ffffff;
-	--tw-prose-counters: var(--color-primary-400);
-	--tw-prose-bullets: var(--color-primary-700);
-	--tw-prose-hr: var(--color-gray-800);
-	--tw-prose-quotes: var(--color-gray-100);
-	--tw-prose-quote-borders: var(--color-primary-800);
-	--tw-prose-captions: var(--color-gray-400);
-	--tw-prose-th-borders: var(--color-gray-700);
-	--tw-prose-td-borders: var(--color-gray-800);
 }
 
 /* Section numbers "01, 02…" on review H2s. Custom CSS on purpose: CSS
@@ -180,14 +164,6 @@
 	font-size: 0.9375em;
 }
 
-.dark .review-prose
-	ul:has(> li:first-child > strong:first-child):has(
-		> li:last-child > strong:first-child
-	)
-	> li {
-	background: color-mix(in srgb, var(--color-gray-800) 60%, transparent);
-}
-
 .review-prose
 	ul:has(> li:first-child > strong:first-child):has(
 		> li:last-child > strong:first-child
@@ -216,27 +192,14 @@
 	color: var(--color-gray-500);
 }
 
-.dark .review-prose thead th {
-	color: var(--color-gray-400);
-}
-
 .review-prose tbody tr:nth-child(odd) {
 	background: var(--color-gray-100);
-}
-
-.dark .review-prose tbody tr:nth-child(odd) {
-	background: color-mix(in srgb, var(--color-gray-800) 55%, transparent);
 }
 
 .review-prose tbody td:first-child,
 .review-prose tbody th:first-child {
 	font-weight: 600;
 	color: var(--color-gray-900);
-}
-
-.dark .review-prose tbody td:first-child,
-.dark .review-prose tbody th:first-child {
-	color: var(--color-gray-100);
 }
 
 .review-prose tbody td,
@@ -247,4 +210,47 @@
 
 .review-prose tbody tr {
 	border-bottom: none;
+}
+
+/* Dark values for everything above. Kept last, in one block: these selectors
+   match their light twins in specificity, so order decides. The prose vars are
+   re-declared (not left to `dark:prose-invert`) because the unlayered light
+   set above outranks that layered utility. */
+@media (prefers-color-scheme: dark) {
+	.review-prose {
+		--tw-prose-body: var(--color-gray-300);
+		--tw-prose-headings: #ffffff;
+		--tw-prose-lead: var(--color-gray-400);
+		--tw-prose-links: var(--color-primary-400);
+		--tw-prose-bold: #ffffff;
+		--tw-prose-counters: var(--color-primary-400);
+		--tw-prose-bullets: var(--color-primary-700);
+		--tw-prose-hr: var(--color-gray-800);
+		--tw-prose-quotes: var(--color-gray-100);
+		--tw-prose-quote-borders: var(--color-primary-800);
+		--tw-prose-captions: var(--color-gray-400);
+		--tw-prose-th-borders: var(--color-gray-700);
+		--tw-prose-td-borders: var(--color-gray-800);
+	}
+
+	.review-prose
+		ul:has(> li:first-child > strong:first-child):has(
+			> li:last-child > strong:first-child
+		)
+		> li {
+		background: color-mix(in srgb, var(--color-gray-800) 60%, transparent);
+	}
+
+	.review-prose thead th {
+		color: var(--color-gray-400);
+	}
+
+	.review-prose tbody tr:nth-child(odd) {
+		background: color-mix(in srgb, var(--color-gray-800) 55%, transparent);
+	}
+
+	.review-prose tbody td:first-child,
+	.review-prose tbody th:first-child {
+		color: var(--color-gray-100);
+	}
 }

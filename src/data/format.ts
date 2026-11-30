@@ -2,12 +2,16 @@
  * Display formatting shared by review components. MDX components receive the
  * RAW frontmatter (no Zod coercion), so dates may arrive as strings — coerce.
  */
-export function fmtDate(value?: Date | string | null): string | undefined {
+export function fmtDate(value?: Date | string | null, month: 'short' | 'long' = 'short'): string | undefined {
 	if (!value) return undefined;
 	const d = value instanceof Date ? value : new Date(value);
 	if (Number.isNaN(d.getTime())) return undefined;
-	return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+	return d.toLocaleDateString('en-GB', { day: 'numeric', month, year: 'numeric' });
 }
+
+/** Nav active state: exact match for home, prefix match for everything else. */
+export const isActivePath = (current: string, href: string) =>
+	href === '/' ? current === '/' : current.startsWith(href);
 
 /**
  * Review TOC = the MDX body's H2s + the route-rendered closing sections

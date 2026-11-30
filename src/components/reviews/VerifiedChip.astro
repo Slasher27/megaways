@@ -5,6 +5,7 @@
  * frontmatter (rule 9: never claim verification that didn't happen).
  */
 import { Icon } from 'astro-icon/components';
+import { fmtDate } from '../../data/format';
 
 interface Props {
 	verified?: { source: string; date: Date; url?: string };
@@ -14,11 +15,7 @@ interface Props {
 const { verified, class: className = '' } = Astro.props;
 
 const popId = `verified-pop-${Math.random().toString(36).slice(2, 8)}`;
-const dateFormatted = verified?.date.toLocaleDateString('en-GB', {
-	day: 'numeric',
-	month: 'short',
-	year: 'numeric',
-});
+const dateFormatted = fmtDate(verified?.date);
 ---
 
 {

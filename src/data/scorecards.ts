@@ -83,7 +83,7 @@ export function rankCasinos<T extends { data: Parameters<typeof casinoScore>[0] 
 ): T[] {
 	const tier = (e: T) =>
 		e.data.status === 'closed' ? 3 : e.data.status === 'warning' ? 2 : casinoScore(e.data).scored ? 0 : 1;
-	return [...entries].sort(
+	return entries.toSorted(
 		(a, b) =>
 			tier(a) - tier(b) ||
 			(tier(a) === 0 ? (casinoScore(b.data).score ?? 0) - (casinoScore(a.data).score ?? 0) : 0) ||

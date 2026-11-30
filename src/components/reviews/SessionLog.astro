@@ -13,6 +13,7 @@
 import { Icon } from 'astro-icon/components';
 import Card from '../ui/Card.astro';
 import Screenshot from './Screenshot.astro';
+import { fmtDate } from '../../data/format';
 
 interface Props {
 	sessions?: {
@@ -34,9 +35,6 @@ const { sessions = [], class: className = '' } = Astro.props;
 const sorted = sessions
 	.map((s) => ({ ...s, date: new Date(s.date), evidence: s.evidence ?? [] }))
 	.sort((a, b) => b.date.getTime() - a.date.getTime());
-
-const fmtDate = (d: Date) =>
-	d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
 const metaChips = (s: (typeof sorted)[number]) =>
 	[
@@ -68,7 +66,7 @@ const metaChips = (s: (typeof sorted)[number]) =>
 									datetime={session.date.toISOString().slice(0, 10)}
 									class='font-display font-semibold text-gray-900 dark:text-white'
 								>
-									{fmtDate(session.date)}
+									{fmtDate(session.date, 'long')}
 								</time>
 								{metaChips(session).map((chip) => (
 									<span class='inline-flex items-center gap-1.5 rounded-full bg-gray-100 dark:bg-gray-800/60 px-2.5 py-1 text-xs font-medium text-gray-700 dark:text-gray-300'>

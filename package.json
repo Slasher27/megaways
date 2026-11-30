@@ -18,14 +18,12 @@
     "@iconify-json/mdi": "^1.2.3",
     "@iconify-json/ph": "^1.2.2",
     "@tailwindcss/vite": "^4.1.18",
-    "alpinejs": "^3.15.3",
     "astro": "^7.4.2",
     "astro-icon": "^1.1.5",
     "tailwindcss": "^4.1.18"
   },
   "devDependencies": {
     "@iconify-json/simple-icons": "^1.2.91",
-    "@tailwindcss/typography": "^0.5.20",
-    "@types/alpinejs": "^3.13.11"
+    "@tailwindcss/typography": "^0.5.20"
   }
 }

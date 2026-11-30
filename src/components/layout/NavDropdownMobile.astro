@@ -6,6 +6,7 @@
  */
 import type { NavLink } from '../../data/navigation';
 import { Icon } from 'astro-icon/components';
+import { isActivePath } from '../../data/format';
 
 interface Props {
 	label: string;
@@ -15,14 +16,7 @@ interface Props {
 
 const { label, items, class: className } = Astro.props;
 
-// Get current pathname for active state on dropdown items
-const currentPath = Astro.url.pathname;
-
-function isLinkActive(href: string): boolean {
-	if (href === '/' && currentPath === '/') return true;
-	if (href !== '/' && currentPath.startsWith(href)) return true;
-	return false;
-}
+const isLinkActive = (href: string) => isActivePath(Astro.url.pathname, href);
 ---
 
 <details class:list={['group border-b border-gray-100 dark:border-gray-700', className]}>
