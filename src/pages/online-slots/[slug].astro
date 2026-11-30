@@ -125,7 +125,7 @@ const volatilityColors = {
 						tone: `capitalize ${slot.data.volatility ? volatilityColors[slot.data.volatility] : ''}`,
 					},
 					{ label: 'Max Win', value: slot.data.maxWin, icon: 'lucide:trophy' },
-					{ label: 'Paylines', value: slot.data.paylines?.toLocaleString(), icon: 'lucide:zap' },
+					{ label: 'Paylines', value: slot.data.paylines?.toLocaleString('en-GB'), icon: 'lucide:zap' },
 				]}
 			/>
 		</Fragment>
